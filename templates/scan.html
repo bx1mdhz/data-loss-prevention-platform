@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Scan{% endblock %}{% block content %}
+<h1>Scan sample text</h1>
+<p class="notice">Paste <strong>synthetic/demo text only</strong>. Matches are shown redacted and only the redacted form is stored — never the full value.</p>
+<form class="form" method="post">
+<label>Source label <input name="source_label" placeholder="e.g. DEMO pasted email"></label>
+<label>Channel <select name="channel">{% for ch in channels %}<option>{{ ch }}</option>{% endfor %}</select></label>
+<label>Classification <select name="classification">{% for c in classifications %}<option>{{ c }}</option>{% endfor %}</select></label>
+<label>Asset <select name="asset_id"><option value="">— none —</option>{% for a in assets %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</select></label>
+<label>Open incident if matches <input type="checkbox" name="open_incident"></label>
+<label style="grid-column:1/-1">Text to scan <textarea name="text" rows="6" placeholder="Paste synthetic demo text here"></textarea></label>
+<button type="submit">Scan</button></form>
+{% if result %}
+<h2>Result: verdict <span class="badge {{ result.verdict }}">{{ result.verdict }}</span> · risk {{ result.risk_score }}/100 ·
+{{ result.total_matches }} match(es), {{ result.suppressed_matches }} suppressed by exceptions</h2>
+{% if result.findings %}<table><tr><th>Pattern</th><th>Redacted match</th><th>Count</th><th>Severity</th><th>Action</th><th>Policy</th></tr>
+{% for f in result.findings %}<tr><td>{{ f.pattern_type }}</td><td><code>{{ f.redacted_value }}</code></td><td>{{ f.match_count }}</td>
+<td><span class="badge {{ f.severity }}">{{ f.severity }}</span></td><td>{{ f.action }}</td><td>{{ f.policy_name }}</td></tr>{% endfor %}</table>
+{% else %}<p>No sensitive pattern found. 🎉</p>{% endif %}
+{% endif %}
+<h2>Scan history</h2>
+<table><tr><th>When</th><th>Source</th><th>Channel</th><th>Asset</th><th>Matches</th><th>Risk</th><th>Verdict</th></tr>
+{% for s in sessions %}<tr><td>{{ s.scanned_at }}</td><td><a href="{{ url_for('scan_detail', session_id=s.id) }}">{{ s.source_label or 'scan' }}</a></td>
+<td>{{ s.channel }}</td><td>{{ s.asset_name or '—' }}</td><td>{{ s.total_matches }}</td><td>{{ s.risk_score }} ({{ s.risk_level }})</td>
+<td><span class="badge {{ s.verdict }}">{{ s.verdict }}</span></td></tr>
+{% else %}<tr><td colspan="7">No scans yet.</td></tr>{% endfor %}</table>
+{% endblock %}

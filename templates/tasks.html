@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Tasks{% endblock %}{% block content %}
+<h1>Remediation tasks</h1>
+{% if overdue %}<p class="error">{{ overdue|length }} task(s) overdue.</p>{% endif %}
+<table><tr><th>Title</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Due</th><th>Move</th></tr>
+{% for t in tasks %}<tr{% if t in overdue %} class="overdue"{% endif %}><td>{{ t.title }}{% if t.notes %}<br><small>{{ t.notes }}</small>{% endif %}</td>
+<td><span class="badge {{ t.priority }}">{{ t.priority }}</span></td><td>{{ t.status }}</td><td>{{ t.assignee or '—' }}</td><td>{{ t.due_date or '—' }}</td>
+<td><form class="inline" method="post" action="{{ url_for('task_status', task_id=t.id) }}">
+<select name="status">{% for s in ['open','in_progress','done','cancelled'] %}<option {% if s == t.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<button type="submit">Save</button></form></td></tr>
+{% else %}<tr><td colspan="6">No tasks.</td></tr>{% endfor %}</table>
+<h2>Add task</h2>
+<form class="form" method="post">
+<label>Title <input name="title" required></label>
+<label>Priority <select name="priority">{% for s in severities %}<option>{{ s }}</option>{% endfor %}</select></label>
+<label>Assignee <input name="assignee"></label><label>Due <input name="due_date" type="date"></label>
+<label>Incident ID <input name="incident_id" type="number" min="1"></label>
+<label>Asset <select name="asset_id"><option value="">— none —</option>{% for a in assets %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</select></label>
+<label>Notes <input name="notes"></label>
+<button type="submit">Add task</button></form>
+{% endblock %}

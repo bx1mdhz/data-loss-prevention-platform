@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block content %}
+<h1>DLP dashboard <small>({{ d.today }})</small></h1>
+<p>Classify your data, cover every exit channel, and catch sensitive patterns before they leave.</p>
+<div class="cards">
+<div class="card {% if d.overall_score >= 90 %}ok{% elif d.overall_score >= 50 %}warn{% else %}bad{% endif %}"><span>Overall coverage</span><strong>{{ d.overall_score }}/100</strong><em>{{ d.overall_level }} (classification-weighted)</em></div>
+<div class="card"><span>Data assets</span><strong>{{ d.asset_scores|length }}</strong><em>{{ d.classification.restricted.assets }} restricted · {{ d.classification.confidential.assets }} confidential</em></div>
+<div class="card"><span>Enabled policies</span><strong>{{ d.policies.enabled_policies }}</strong><em>{{ d.policies.disabled_policies }} disabled</em></div>
+<div class="card {% if d.channels.unmonitored %}warn{% else %}ok{% endif %}"><span>Channels monitored</span><strong>{{ d.channels.monitored }}/{{ d.channels.total }}</strong><em>{{ d.channels.unmonitored|join(', ') or 'all covered' }}</em></div>
+<div class="card {% if d.open_incidents %}bad{% else %}ok{% endif %}"><span>Open incidents</span><strong>{{ d.open_incidents|length }}</strong><em>{{ d.open_critical|length }} critical · {{ d.overdue_incidents|length }} overdue</em></div>
+<div class="card {% if d.overdue_tasks %}warn{% else %}ok{% endif %}"><span>Overdue tasks</span><strong>{{ d.overdue_tasks|length }}</strong></div>
+<div class="card"><span>Scans</span><strong>{{ d.total_scans }}</strong><em>{{ d.blocked_scans }} blocked</em></div>
+<div class="card {% if d.expired_exceptions %}warn{% else %}ok{% endif %}"><span>Expired exceptions</span><strong>{{ d.expired_exceptions|length }}</strong><em>still enabled</em></div>
+</div>
+<div class="grid"><section><h2>Coverage per asset</h2>
+{% for s in d.asset_scores %}<div class="bar-row"><span><a href="{{ url_for('asset_detail', asset_id=s.asset.id) }}">{{ s.asset.name }}</a></span>
+<div class="bar-track"><div class="bar-fill {% if s.score >= 90 %}ok{% elif s.score >= 50 %}warn{% else %}bad{% endif %}" style="width:{{ s.score }}%"></div></div>
+<span>{{ s.score }}/100</span></div>{% else %}<p>No assets yet. Load DEMO data or add an asset.</p>{% endfor %}
+<h2>Assets by classification</h2>
+<table><tr><th>Classification</th><th>Assets</th><th>Records</th></tr>
+{% for name, info in d.classification.items() %}<tr><td><span class="badge {{ name }}">{{ name }}</span></td><td>{{ info.assets }}</td><td>{{ info.records }}</td></tr>{% endfor %}</table>
+<h2>Channel coverage</h2>
+<table><tr><th>Channel</th><th>Monitored</th><th>Block restricted</th></tr>
+{% for c in d.channels.controls %}<tr{% if not c.monitoring_enabled %} class="overdue"{% endif %}><td>{{ c.channel }}</td><td>{{ 'yes' if c.monitoring_enabled else 'NO' }}</td><td>{{ 'yes' if c.block_restricted else 'no' }}</td></tr>{% endfor %}</table>
+</section><section><h2>Findings to fix</h2>
+{% if d.findings %}<ul>{% for f in d.findings %}<li>{{ f }}</li>{% endfor %}</ul>{% else %}<p>No findings. 🎉</p>{% endif %}
+<h2>Recent incidents</h2>
+{% if d.recent_incidents %}<table><tr><th>Severity</th><th>Title</th><th>Status</th></tr>
+{% for i in d.recent_incidents %}<tr><td><span class="badge {{ i.severity }}">{{ i.severity }}</span></td><td><a href="{{ url_for('incident_detail', incident_id=i.id) }}">{{ i.title }}</a></td><td>{{ i.status }}</td></tr>{% endfor %}</table>
+{% else %}<p>No incidents.</p>{% endif %}
+<h2>Recent scans</h2>
+{% if d.recent_scans %}<table><tr><th>Source</th><th>Channel</th><th>Matches</th><th>Risk</th><th>Verdict</th></tr>
+{% for s in d.recent_scans %}<tr><td><a href="{{ url_for('scan_detail', session_id=s.id) }}">{{ s.source_label or 'scan' }}</a></td><td>{{ s.channel }}</td><td>{{ s.total_matches }}</td><td>{{ s.risk_score }}</td><td><span class="badge {{ s.verdict }}">{{ s.verdict }}</span></td></tr>{% endfor %}</table>
+{% else %}<p>No scans yet. Try the <a href="{{ url_for('scan') }}">scanner</a> with demo text.</p>{% endif %}
+</section></div>
+<h2>Recent activity</h2><ul>{% for a in d.audit %}<li>{{ a.created_at }} — {{ a.action }} {{ a.entity }} {{ a.detail }}</li>{% endfor %}</ul>
+{% endblock %}

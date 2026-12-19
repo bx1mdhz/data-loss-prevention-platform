@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Dashboard{% endblock %} · Data Loss Prevention Platform</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header><a class="brand" href="{{ url_for('dashboard') }}">🛡️ Data Loss Prevention</a>
+<nav><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('asset_list') }}">Assets</a>
+<a href="{{ url_for('policy_list') }}">Policies</a><a href="{{ url_for('channel_list') }}">Channels</a>
+<a href="{{ url_for('scan') }}">Scan</a><a href="{{ url_for('incident_list') }}">Incidents</a>
+<a href="{{ url_for('exception_list') }}">Exceptions</a><a href="{{ url_for('task_list') }}">Tasks</a>
+<a href="{{ url_for('reports_page') }}">Reports</a><a href="{{ url_for('history') }}">History</a></nav>
+<form method="post" action="{{ url_for('load_demo_route') }}" onsubmit="return confirm('Replace all data with DEMO data?')">
+<button type="submit">Load DEMO data</button></form></header>
+<main>{% if error %}<p class="error">{{ error }}</p>{% endif %}{% block content %}{% endblock %}</main>
+<footer><img src="{{ url_for('static', filename='signature.svg') }}" alt="KADIM Mohamed signature" class="signature">
+<p>By KADIM Mohamed · Defensive, offline audit tool for your own organisation. Scan synthetic/demo text only — matches are redacted and no full sensitive value is stored.</p></footer>
+</body></html>

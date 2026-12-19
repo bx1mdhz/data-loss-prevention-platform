@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}{{ asset.name }}{% endblock %}{% block content %}
+<h1>{{ asset.name }} <span class="badge {{ asset.classification }}">{{ asset.classification }}</span></h1>
+<p>{{ asset.asset_type }} · owner {{ asset.owner or '—' }} · {{ asset.department }} · {{ asset.location }} ·
+{{ asset.record_count }} records · encrypted at rest: {{ 'yes' if asset.encryption_at_rest else 'no' }} ·
+last access review {{ asset.last_access_review or 'never' }} · retention {{ asset.retention_days }} days · {{ asset.status }}</p>
+{% if asset.notes %}<p>{{ asset.notes }}</p>{% endif %}
+<h2>Coverage score: {{ score.score }}/100 ({{ score.level }}) — {{ score.passed }}/{{ score.total }} checks</h2>
+<table><tr><th>Check</th><th>Result</th></tr>
+{% for c in score.checks %}<tr><td>{{ c.label }}</td><td><span class="badge {{ 'pass' if c.passed else 'fail' }}">{{ 'pass' if c.passed else 'FAIL' }}</span></td></tr>{% endfor %}</table>
+<h2>Incidents</h2>
+{% if incidents %}<table><tr><th>Severity</th><th>Title</th><th>Status</th><th>Due</th></tr>
+{% for i in incidents %}<tr><td><span class="badge {{ i.severity }}">{{ i.severity }}</span></td><td><a href="{{ url_for('incident_detail', incident_id=i.id) }}">{{ i.title }}</a></td><td>{{ i.status }}</td><td>{{ i.due_date }}</td></tr>{% endfor %}</table>{% else %}<p>None.</p>{% endif %}
+<h2>Remediation tasks</h2>
+{% if tasks %}<ul>{% for t in tasks %}<li>{{ t.title }} — {{ t.status }}, due {{ t.due_date or '—' }}</li>{% endfor %}</ul>{% else %}<p>None.</p>{% endif %}
+<h2>Scans</h2>
+{% if scans %}<ul>{% for s in scans %}<li><a href="{{ url_for('scan_detail', session_id=s.id) }}">{{ s.source_label or 'scan' }}</a> — {{ s.total_matches }} matches, verdict {{ s.verdict }}, risk {{ s.risk_score }}</li>{% endfor %}</ul>{% else %}<p>None.</p>{% endif %}
+<form method="post" action="{{ url_for('asset_delete', asset_id=asset.id) }}" onsubmit="return confirm('Delete this asset?')">
+<button class="danger" type="submit">Delete asset</button></form>
+{% endblock %}

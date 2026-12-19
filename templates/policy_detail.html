@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}{{ policy.name }}{% endblock %}{% block content %}
+<h1>{{ policy.name }}</h1>
+<p>Pattern <strong>{{ policy.pattern_type }}</strong>{% if policy.keyword %} keyword “{{ policy.keyword }}”{% endif %} ·
+applies from {{ policy.classification_min }} · severity <span class="badge {{ policy.severity }}">{{ policy.severity }}</span> ·
+action {{ policy.action }} · threshold {{ policy.threshold }} · channels {{ policy.channels|join(', ') or 'all' }} ·
+{{ 'enabled' if policy.enabled else 'disabled' }}</p>
+{% if policy.description %}<p>{{ policy.description }}</p>{% endif %}
+<form class="inline" method="post" action="{{ url_for('policy_toggle', policy_id=policy.id) }}">
+<button type="submit">{{ 'Disable' if policy.enabled else 'Enable' }} policy</button></form>
+<form class="inline" method="post" action="{{ url_for('policy_delete', policy_id=policy.id) }}" onsubmit="return confirm('Delete this policy?')">
+<button class="danger" type="submit">Delete policy</button></form>
+<h2>Incidents from this policy</h2>
+{% if incidents %}<table><tr><th>Severity</th><th>Title</th><th>Status</th></tr>
+{% for i in incidents %}<tr><td>{{ i.severity }}</td><td><a href="{{ url_for('incident_detail', incident_id=i.id) }}">{{ i.title }}</a></td><td>{{ i.status }}</td></tr>{% endfor %}</table>{% else %}<p>None.</p>{% endif %}
+{% endblock %}

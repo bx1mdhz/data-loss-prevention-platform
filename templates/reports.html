@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Reports{% endblock %}{% block content %}
+<h1>Reports</h1>
+<p>Download: {% for fmt in formats %}<a href="{{ url_for('report_download', fmt=fmt) }}">{{ fmt }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+<h2>Markdown preview</h2><pre>{{ preview }}</pre>
+{% endblock %}

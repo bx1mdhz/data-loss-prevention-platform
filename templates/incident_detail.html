@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}{{ incident.title }}{% endblock %}{% block content %}
+<h1>{{ incident.title }}</h1>
+<p><span class="badge {{ incident.severity }}">{{ incident.severity }}</span> · status {{ incident.status }} ·
+channel {{ incident.channel }} · policy {{ incident.policy_name or '—' }} · asset {{ incident.asset_name or '—' }}</p>
+<p>Actor {{ incident.actor or '—' }} → {{ incident.destination or '—' }} · {{ incident.match_count }} match(es) ·
+redacted sample <code>{{ incident.redacted_sample or '—' }}</code></p>
+<p>Detected {{ incident.detected_at }} · due {{ incident.due_date }} · assignee {{ incident.assignee or '—' }}</p>
+{% if incident.resolution %}<p>Resolution: {{ incident.resolution }}</p>{% endif %}
+<h2>Move workflow</h2>
+{% if incident.next_statuses %}
+<form class="form" method="post" action="{{ url_for('incident_transition', incident_id=incident.id) }}">
+<label>New status <select name="status">{% for s in incident.next_statuses %}<option>{{ s }}</option>{% endfor %}</select></label>
+<label>Assignee <input name="assignee" value="{{ incident.assignee }}"></label>
+<label>Resolution note <input name="resolution" value="{{ incident.resolution }}"></label>
+<button type="submit">Update incident</button></form>
+{% else %}<p>This incident is {{ incident.status }} (terminal — no further moves).</p>{% endif %}
+<h2>Remediation tasks</h2>
+{% if incident.tasks %}<ul>{% for t in incident.tasks %}<li>{{ t.title }} — {{ t.status }}, due {{ t.due_date or '—' }}, {{ t.assignee or 'unassigned' }}</li>{% endfor %}</ul>{% else %}<p>None yet. Add one on the <a href="{{ url_for('task_list') }}">tasks page</a>.</p>{% endif %}
+{% endblock %}

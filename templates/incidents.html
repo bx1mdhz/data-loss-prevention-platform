@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Incidents{% endblock %}{% block content %}
+<h1>Incidents &amp; alerts</h1>
+{% if overdue %}<p class="error">{{ overdue|length }} incident(s) overdue.</p>{% endif %}
+<form class="inline" method="get">
+<select name="status"><option value="">all statuses</option>{% for s in ['new','triaged','investigating','contained','resolved','closed','false_positive'] %}<option>{{ s }}</option>{% endfor %}</select>
+<select name="severity"><option value="">all severities</option>{% for s in severities %}<option>{{ s }}</option>{% endfor %}</select>
+<button type="submit">Filter</button></form>
+<table><tr><th>Severity</th><th>Title</th><th>Channel</th><th>Status</th><th>Asset</th><th>Detected</th><th>Due</th><th>Assignee</th></tr>
+{% for i in incidents %}<tr{% if i in overdue %} class="overdue"{% endif %}><td><span class="badge {{ i.severity }}">{{ i.severity }}</span></td>
+<td><a href="{{ url_for('incident_detail', incident_id=i.id) }}">{{ i.title }}</a></td><td>{{ i.channel }}</td><td>{{ i.status }}</td>
+<td>{{ i.asset_name or '—' }}</td><td>{{ i.detected_at }}</td><td>{{ i.due_date }}</td><td>{{ i.assignee or '—' }}</td></tr>
+{% else %}<tr><td colspan="8">No incidents.</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Channels{% endblock %}{% block content %}
+<h1>Channel controls</h1>
+<p>{{ coverage.monitored }}/{{ coverage.total }} channels monitored ({{ coverage.percent }}%).
+{% if coverage.unmonitored %}Unmonitored: {{ coverage.unmonitored|join(', ') }} — data can leave there unseen.{% endif %}</p>
+{% for c in coverage.controls %}
+<form class="form" method="post" action="{{ url_for('channel_update', channel=c.channel) }}">
+<label><strong>{{ c.channel }}</strong></label>
+<label>Monitoring <input type="checkbox" name="monitoring_enabled" {% if c.monitoring_enabled %}checked{% endif %}></label>
+<label>Block restricted <input type="checkbox" name="block_restricted" {% if c.block_restricted %}checked{% endif %}></label>
+<label>Warn confidential <input type="checkbox" name="warn_confidential" {% if c.warn_confidential %}checked{% endif %}></label>
+<label>Owner <input name="owner" value="{{ c.owner }}"></label>
+<label>Notes <input name="notes" value="{{ c.notes }}"></label>
+<button type="submit">Save {{ c.channel }}</button></form><br>
+{% endfor %}
+{% endblock %}

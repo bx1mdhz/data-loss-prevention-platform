@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Exceptions{% endblock %}{% block content %}
+<h1>Exceptions / allowlist</h1>
+<p>Approved values the scanner suppresses. Only a hash + redacted form are stored — never the full value.</p>
+<table><tr><th>Label</th><th>Pattern</th><th>Redacted value</th><th>Reason</th><th>Approved by</th><th>Expires</th><th>State</th><th></th></tr>
+{% for e in exceptions %}<tr{% if e.expired and e.enabled %} class="overdue"{% endif %}><td>{{ e.label }}</td><td>{{ e.pattern_type }}</td>
+<td><code>{{ e.redacted_value }}</code></td><td>{{ e.reason }}</td><td>{{ e.approved_by }}</td><td>{{ e.expires_at or 'never' }}</td>
+<td>{% if e.active %}<span class="badge pass">active</span>{% elif e.expired %}<span class="badge fail">expired</span>{% else %}<span class="badge">disabled</span>{% endif %}</td>
+<td><form method="post" action="{{ url_for('exception_delete', exception_id=e.id) }}" onsubmit="return confirm('Delete this exception?')"><button class="danger" type="submit">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="8">No exceptions.</td></tr>{% endfor %}</table>
+<h2>Add exception</h2>
+<form class="form" method="post">
+<label>Label <input name="label" required></label>
+<label>Pattern <select name="pattern_type">{% for t in pattern_types %}<option>{{ t }}</option>{% endfor %}</select></label>
+<label>Value to allow (demo value; stored hashed) <input name="value" required></label>
+<label>Reason <input name="reason"></label><label>Approved by <input name="approved_by"></label>
+<label>Expires <input name="expires_at" type="date"></label>
+<button type="submit">Add exception</button></form>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}History{% endblock %}{% block content %}
+<h1>Audit history</h1>
+<table><tr><th>When</th><th>Action</th><th>Entity</th><th>Detail</th></tr>
+{% for a in audit %}<tr><td>{{ a.created_at }}</td><td>{{ a.action }}</td><td>{{ a.entity }} {{ a.entity_id or '' }}</td><td>{{ a.detail }}</td></tr>
+{% else %}<tr><td colspan="4">No activity yet.</td></tr>{% endfor %}</table>
+{% endblock %}

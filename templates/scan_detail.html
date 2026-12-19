@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Scan #{{ session.id }}{% endblock %}{% block content %}
+<h1>Scan #{{ session.id }} — {{ session.source_label or 'scan' }}</h1>
+<p>{{ session.scanned_at }} · channel {{ session.channel }} · classification {{ session.classification }} ·
+asset {{ session.asset_name or '—' }} · {{ session.text_length }} characters ·
+{{ session.total_matches }} matches ({{ session.suppressed_matches }} suppressed) ·
+risk {{ session.risk_score }}/100 ({{ session.risk_level }}) · verdict <span class="badge {{ session.verdict }}">{{ session.verdict }}</span></p>
+{% if session.findings %}<table><tr><th>Pattern</th><th>Redacted match</th><th>Count</th><th>Severity</th><th>Action</th><th>Policy</th></tr>
+{% for f in session.findings %}<tr><td>{{ f.pattern_type }}</td><td><code>{{ f.redacted_value }}</code></td><td>{{ f.match_count }}</td>
+<td><span class="badge {{ f.severity }}">{{ f.severity }}</span></td><td>{{ f.action }}</td><td>{{ f.policy_name or 'built-in' }}</td></tr>{% endfor %}</table>
+{% else %}<p>No findings — nothing sensitive was detected.</p>{% endif %}
+<p>Only redacted matches are stored. The original text is not kept.</p>
+{% endblock %}
